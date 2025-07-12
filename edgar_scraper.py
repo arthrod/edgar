@@ -13,6 +13,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 import backoff
 import sqlite3
 from tqdm import tqdm
+from security import safe_requests
 
 class EDGARScraper:
     def __init__(self, email: str, output_dir: str = "def14a_filings", max_retries: int = 3):
@@ -83,7 +84,7 @@ class EDGARScraper:
     def _make_request(self, url: str) -> requests.Response:
         """Make request with exponential backoff retry"""
         time.sleep(0.1)  # SEC rate limit
-        response = requests.get(url, headers=self.headers)
+        response = safe_requests.get(url, headers=self.headers)
         response.raise_for_status()
         return response
 

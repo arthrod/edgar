@@ -1,4 +1,3 @@
-import requests
 import time
 from bs4 import BeautifulSoup
 import os
@@ -6,6 +5,7 @@ from pathlib import Path
 import logging
 from typing import Optional, List, Dict
 import re
+from security import safe_requests
 
 class EDGARValidator:
     def __init__(self, email: str):
@@ -30,7 +30,7 @@ class EDGARValidator:
 
         try:
             time.sleep(0.1)  # SEC rate limit
-            response = requests.get(url, headers=self.headers)
+            response = safe_requests.get(url, headers=self.headers)
             response.raise_for_status()
 
             self.logger.info(f"Got response with status code: {response.status_code}")
@@ -73,7 +73,7 @@ class EDGARValidator:
             self.logger.info(f"Fetching document page from: {doc_url}")
 
             time.sleep(0.1)  # SEC rate limit
-            response = requests.get(doc_url, headers=self.headers)
+            response = safe_requests.get(doc_url, headers=self.headers)
             response.raise_for_status()
 
             soup = BeautifulSoup(response.text, 'html.parser')
@@ -103,7 +103,7 @@ class EDGARValidator:
 
             time.sleep(0.1)  # SEC rate limit
             self.logger.info(f"Fetching filing content from: {filing_link}")
-            response = requests.get(filing_link, headers=self.headers)
+            response = safe_requests.get(filing_link, headers=self.headers)
             response.raise_for_status()
 
             # Verify we got actual proxy statement content
